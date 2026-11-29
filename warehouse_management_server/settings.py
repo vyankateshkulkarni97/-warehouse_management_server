@@ -56,7 +56,6 @@ INSTALLED_APPS = [
     "corsheaders",
     "django_filters",
     "drf_spectacular",
-
     # Single warehouse application
     "warehouse",
 ]
@@ -65,8 +64,8 @@ INSTALLED_APPS = [
 # ================= MIDDLEWARE =================
 
 MIDDLEWARE = [
-    "django.middleware.security.SecurityMiddleware",
     "corsheaders.middleware.CorsMiddleware",
+    "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -77,9 +76,9 @@ MIDDLEWARE = [
 ]
 
 
-ROOT_URLCONF = "config.urls"
+ROOT_URLCONF = "warehouse_management_server.urls"
 
-WSGI_APPLICATION = "config.wsgi.application"
+WSGI_APPLICATION = "warehouse_management_server.wsgi.application"
 
 
 # ================= TEMPLATES =================
@@ -216,10 +215,16 @@ SIMPLE_JWT = {
 
 # ================= CORS =================
 
-CORS_ALLOWED_ORIGINS = env_list(
-    "CORS_ALLOWED_ORIGINS",
-    "http://localhost:5173,http://127.0.0.1:5173",
-)
+# CORS_ALLOWED_ORIGINS = [
+#     "http://127.0.0.1:5173",
+#     "http://localhost:5173",
+# ]
+
+CORS_ALLOWED_ORIGINS = [
+    "http://127.0.0.1:5173",
+    "http://localhost:5173",
+    "http://10.131.244.6:5173",
+]
 
 CORS_ALLOW_ALL_ORIGINS = False
 

@@ -1,0 +1,9 @@
+db.sqlite3
+warehouse/__pycache__/
+warehouse_management_server/__pycache__/urls.cpython-314.pyc
+warehouse_management_server/__pycache__/wsgi.cpython-314.pyc
+warehouse_management_server/__pycache__/settings.cpython-314.pyc
+warehouse/management/commands/__pycache__/
+warehouse/migrations/0001_initial.py
+warehouse/migrations/__pycache__/
+      

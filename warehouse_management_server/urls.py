@@ -39,4 +39,5 @@ urlpatterns = [
         ),
         name="redoc",
     ),
+    
 ]
