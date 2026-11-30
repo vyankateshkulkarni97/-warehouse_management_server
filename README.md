@@ -149,12 +149,12 @@ Additional API modules provide shuttle status, auditor statistics and administra
 
 Local evaluation credentials are supplied through:
 
-- EVAL_ADMIN_USERNAME
-- EVAL_ADMIN_PASSWORD
-- EVAL_AUDITOR_USERNAME
-- EVAL_AUDITOR_PASSWORD
-- EVAL_TECHNICIAN_USERNAME
-- EVAL_TECHNICIAN_PASSWORD
+- EVAL_ADMIN_USERNAME :- demo_admin
+- EVAL_ADMIN_PASSWORD :- 12QWaszx@122
+- EVAL_AUDITOR_USERNAME :- demo_auditor
+- EVAL_AUDITOR_PASSWORD :- 12QWaszx@122
+- EVAL_TECHNICIAN_USERNAME :- demo_technician
+- EVAL_TECHNICIAN_PASSWORD :- 12QWaszx@122
 
 Hosted passwords are not included in this repository.
 
