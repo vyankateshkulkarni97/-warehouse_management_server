@@ -14,6 +14,8 @@ from .views import (
     UserListCreateView,
     UserDetailView,
     ResetUserPasswordView,
+    LoadPalletView,
+    UnloadPalletView,
 )
 
 
@@ -77,5 +79,16 @@ urlpatterns = [
         "dashboard/history/",
         DashboardHistoryView.as_view(),
         name="dashboard-history",
+    ),
+    path(
+    "warehouse/load/",
+    LoadPalletView.as_view(),
+    name="warehouse-load"
+    ),
+
+    path(
+        "warehouse/unload/",
+        UnloadPalletView.as_view(),
+        name="warehouse-unload"
     ),
 ]

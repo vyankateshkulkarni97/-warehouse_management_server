@@ -162,6 +162,7 @@ class PalletSerializer(serializers.ModelSerializer):
             "quantity",
             "loaded_at",
         ]
+        read_only_fields = fields
 
 
 class LocationSerializer(serializers.ModelSerializer):
@@ -216,3 +217,94 @@ class OccupancyHistorySerializer(serializers.Serializer):
     date = serializers.DateField()
     occupied_count = serializers.IntegerField()
     free_count = serializers.IntegerField()
+
+# =====================================================
+# LOAD PALLET SERIALIZER
+# =====================================================
+
+class LoadPalletSerializer(serializers.Serializer):
+
+    pallet_number = serializers.CharField(
+        max_length=50,
+        required=True,
+        trim_whitespace=True
+    )
+
+    barcode = serializers.CharField(
+        max_length=100,
+        required=True,
+        trim_whitespace=True
+    )
+
+    product_name = serializers.CharField(
+        max_length=200,
+        required=True,
+        trim_whitespace=True
+    )
+
+    quantity = serializers.IntegerField(
+        min_value=1,
+        max_value=2147483647,
+        required=True
+    )
+
+    destination = serializers.CharField(
+        max_length=2,
+        required=True
+    )
+
+    def validate_destination(self, value):
+
+        value = value.strip().upper()
+
+        valid_locations = {
+            f"{column}{row}"
+            for column in "ABCDE"
+            for row in range(1, 6)
+        }
+
+        if value not in valid_locations:
+            raise serializers.ValidationError(
+                "Invalid warehouse location."
+            )
+
+        if value == "A1":
+            raise serializers.ValidationError(
+                "A1 is a transfer point and cannot store pallets."
+            )
+
+        return value
+
+
+# =====================================================
+# UNLOAD PALLET SERIALIZER
+# =====================================================
+
+class UnloadPalletSerializer(serializers.Serializer):
+
+    location = serializers.CharField(
+        max_length=2,
+        required=True
+    )
+
+    def validate_location(self, value):
+
+        value = value.strip().upper()
+
+        valid_locations = {
+            f"{column}{row}"
+            for column in "ABCDE"
+            for row in range(1, 6)
+        }
+
+        if value not in valid_locations:
+            raise serializers.ValidationError(
+                "Invalid warehouse location."
+            )
+
+        if value == "A1":
+            raise serializers.ValidationError(
+                "Cannot unload a pallet from the transfer point."
+            )
+
+        return value

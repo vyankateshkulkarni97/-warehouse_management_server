@@ -1,5 +1,6 @@
 from datetime import timedelta
-
+from django.shortcuts import render
+from django.views.decorators.http import require_safe
 from django.db import connection, IntegrityError, transaction
 from django.db.models import Count, Q
 from django.http import JsonResponse
@@ -12,6 +13,9 @@ from rest_framework.response import Response
 from rest_framework.generics import ListAPIView, GenericAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.exceptions import NotFound, PermissionDenied
+import logging
+from rest_framework.exceptions import APIException
+logger = logging.getLogger(__name__)
 
 from .models import (
     User,
@@ -30,6 +34,9 @@ from .serializers import (
     ShuttleSerializer,
     DashboardSummarySerializer,
     OccupancyHistorySerializer,
+    LoadPalletSerializer,
+    UnloadPalletSerializer,
+    PalletSerializer,
 )
 
 from .permissions import (
@@ -38,6 +45,16 @@ from .permissions import (
     CanViewDashboard,
     CanManageStock,
 )
+
+from .services import (
+    load_pallet,
+    unload_pallet,
+)
+
+@require_safe
+def frontend_view(request):
+
+    return render(request, "index.html")
 
 def check_manageable_user(request, user):
 
@@ -436,3 +453,133 @@ class DashboardHistoryView(GenericAPIView):
             serializer.data,
             status=status.HTTP_200_OK,
         )
+
+# =====================================================
+# LOAD PALLET API
+# =====================================================
+
+class LoadPalletView(GenericAPIView):
+
+    permission_classes = [
+        IsAuthenticated,
+        CanManageStock
+    ]
+
+    serializer_class = LoadPalletSerializer
+
+    def post(self, request):
+
+        serializer = self.get_serializer(
+            data=request.data
+        )
+
+        serializer.is_valid(
+            raise_exception=True
+        )
+
+        try:
+
+            with transaction.atomic():
+
+                # Load pallet into warehouse
+                pallet = load_pallet(
+                    validated_data=serializer.validated_data,
+                    user=request.user
+                )
+
+                # Serialize pallet response
+                pallet_data = PalletSerializer(pallet).data
+
+                location_code = pallet.location.code
+
+                response_data = {
+                    "message": (
+                        f"Pallet {pallet.pallet_number} "
+                        f"loaded successfully into "
+                        f"{location_code}."
+                    ),
+                    "location": location_code,
+                    "pallet": pallet_data
+                }
+
+        except APIException as exc:
+
+            logger.warning(
+                "Load pallet rejected: %s",
+                exc.detail
+            )
+
+            raise
+
+        except IntegrityError:
+
+            logger.exception(
+                "Database integrity error during pallet loading"
+            )
+
+            return Response(
+                {
+                    "detail": (
+                        "Stock operation conflicts with "
+                        "existing warehouse data."
+                    )
+                },
+                status=status.HTTP_409_CONFLICT
+            )
+
+        logger.info(
+            "Pallet %s successfully loaded into %s",
+            pallet.pallet_number,
+            location_code
+        )
+
+        return Response(
+            response_data,
+            status=status.HTTP_201_CREATED
+        )
+
+
+    
+class UnloadPalletView(GenericAPIView):
+
+    permission_classes = [
+        IsAuthenticated,
+        CanManageStock
+    ]
+
+    serializer_class = UnloadPalletSerializer
+
+    def post(self, request):
+
+        serializer = self.get_serializer(
+            data=request.data
+        )
+
+        serializer.is_valid(
+            raise_exception=True
+        )
+
+        location_code = (
+            serializer.validated_data["location"]
+        )
+
+        pallet = unload_pallet(
+            validated_data=serializer.validated_data,
+            user=request.user
+        )
+
+        return Response(
+            {
+                "message": (
+                    f"Pallet {pallet.pallet_number} "
+                    f"unloaded successfully from "
+                    f"{location_code}."
+                ),
+                "location": location_code,
+                "transfer_point": "A1",
+                "pallet_number": pallet.pallet_number,
+                "status": "unloaded"
+            },
+            status=status.HTTP_200_OK
+        )
+
