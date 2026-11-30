@@ -50,7 +50,7 @@ Backend authorization must enforce these permissions independently of frontend r
 ### Clone the repository
 
 ```bash
-git clone <BACKEND_REPOSITORY_URL>
+git clone https://github.com/vyankateshkulkarni97/-warehouse_management_server.git
 cd warehouse_management_server
 ```
 
@@ -179,4 +179,3 @@ Hosted passwords are not included in this repository.
 - Physical shuttle hardware integration is outside the project scope.
 - Shuttle movement animation and battery simulation are not required.
 - Historical occupancy may include synthetic demonstration data.
-- Additional implementation and deployment limitations: [Specify actual limitations].
